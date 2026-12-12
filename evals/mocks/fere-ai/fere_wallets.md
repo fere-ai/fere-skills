@@ -1,0 +1,1 @@
+{"wallets": [{"address": "0x1111111111111111111111111111111111111111", "chain_type": "evm"}, {"address": "9xQeWvG816bUx9EPjHmaT23yvVM2ZWbrrpZb9PusVFin", "chain_type": "solana"}], "provisioning": false}

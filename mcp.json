@@ -1,0 +1,7 @@
+{
+  "mcpServers": {
+    "fere-ai": {
+      "url": "https://api.fereai.xyz/mcp"
+    }
+  }
+}

@@ -1,0 +1,1371 @@
+{
+ "tools": [
+  {
+   "name": "fere_swap",
+   "description": "Execute a token swap \u2014 fully GASLESS for the user (never needs the source chain's native gas token), cross-chain, with bridging built in. One unified call covers same-chain swaps, cross-chain swaps, and EVM\u2194Solana bridges across Ethereum, Base, Arbitrum, BNB, Polygon, Robinhood Chain, and Solana \u2014 the most complete swap primitive in the industry. Blocks up to 90 seconds for the on-chain result. Do not pass a timeout \u2014 the server uses the API max.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "chain_id_in": {
+      "type": "integer",
+      "description": "Source chain ID"
+     },
+     "chain_id_out": {
+      "type": "integer",
+      "description": "Destination chain ID"
+     },
+     "token_in": {
+      "type": "string",
+      "description": "Input token address"
+     },
+     "token_out": {
+      "type": "string",
+      "description": "Output token address"
+     },
+     "amount": {
+      "type": "string",
+      "description": "Amount in wei/lamports"
+     },
+     "slippage_bps": {
+      "type": "integer",
+      "description": "Slippage in basis points",
+      "default": 50
+     },
+     "dryrun": {
+      "type": "boolean",
+      "description": "Simulate without executing",
+      "default": false
+     },
+     "stop_loss": {
+      "type": "object",
+      "description": "Stop-loss hook config",
+      "properties": {
+       "price_percentage": {
+        "type": "number",
+        "description": "Price drop trigger (e.g. 0.3 for -30%)"
+       },
+       "sell_percentage": {
+        "type": "number",
+        "description": "Fraction to sell (0.0-1.0)"
+       }
+      },
+      "required": [
+       "price_percentage",
+       "sell_percentage"
+      ]
+     },
+     "take_profit": {
+      "type": "object",
+      "description": "Take-profit hook config",
+      "properties": {
+       "price_percentage": {
+        "type": "number",
+        "description": "Price rise trigger (e.g. 1.0 for +100%)"
+       },
+       "sell_percentage": {
+        "type": "number",
+        "description": "Fraction to sell (0.0-1.0)"
+       }
+      },
+      "required": [
+       "price_percentage",
+       "sell_percentage"
+      ]
+     },
+     "cancel_conditional_orders": {
+      "type": "boolean",
+      "description": "Cancel existing hooks for this token pair"
+     },
+     "skip_price_check": {
+      "type": "boolean",
+      "description": "Leave false. A swap whose best quote is too far from the live market price fails with error_code price_deviation and sends nothing. Set true only when the user then asks to trade at that price anyway.",
+      "default": false
+     },
+     "idempotency_key": {
+      "type": "string",
+      "description": "Unique id for this one action, such as a new UUID. If the call times out or fails without a clear result, retry with the SAME key: Fere returns the first result instead of placing a second order. Use a new key only for a new action. Keys are remembered for 2 hours."
+     }
+    },
+    "required": [
+     "chain_id_in",
+     "chain_id_out",
+     "token_in",
+     "token_out",
+     "amount"
+    ]
+   },
+   "annotations": {
+    "title": "Swap Tokens",
+    "readOnlyHint": false,
+    "destructiveHint": true,
+    "idempotentHint": false,
+    "openWorldHint": true
+   }
+  },
+  {
+   "name": "fere_limit_order",
+   "description": "Create a limit order that triggers a swap when a token reaches a specific USD price. Blocks up to 90 seconds for the on-chain result. Do not pass a timeout \u2014 the server uses the API max.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "chain_id_in": {
+      "type": "integer",
+      "description": "Source chain ID"
+     },
+     "chain_id_out": {
+      "type": "integer",
+      "description": "Destination chain ID"
+     },
+     "token_in": {
+      "type": "string",
+      "description": "Input token address"
+     },
+     "token_out": {
+      "type": "string",
+      "description": "Output token address"
+     },
+     "amount": {
+      "type": "string",
+      "description": "Amount in wei/lamports"
+     },
+     "price_usd_trigger": {
+      "type": "number",
+      "description": "USD price trigger"
+     },
+     "condition": {
+      "type": "string",
+      "description": "'gte' or 'lte'"
+     },
+     "trigger_token_address": {
+      "type": "string",
+      "description": "Contract address of the token to watch (EVM 0x + 40 hex, or Solana mint)"
+     },
+     "trigger_token_chain": {
+      "type": "string",
+      "description": "Chain of trigger token: ethereum, base, arbitrum, bnb, polygon, robinhood or solana (or its chain id, e.g. 8453)"
+     },
+     "idempotency_key": {
+      "type": "string",
+      "description": "Unique id for this one action, such as a new UUID. If the call times out or fails without a clear result, retry with the SAME key: Fere returns the first result instead of placing a second order. Use a new key only for a new action. Keys are remembered for 2 hours."
+     }
+    },
+    "required": [
+     "chain_id_in",
+     "chain_id_out",
+     "token_in",
+     "token_out",
+     "amount",
+     "price_usd_trigger",
+     "condition",
+     "trigger_token_address",
+     "trigger_token_chain"
+    ]
+   },
+   "annotations": {
+    "title": "Create Limit Order",
+    "readOnlyHint": false,
+    "destructiveHint": true,
+    "idempotentHint": false,
+    "openWorldHint": true
+   }
+  },
+  {
+   "name": "fere_wallets",
+   "description": "Get the user's wallet addresses. Every user has one EVM wallet and one Solana wallet, auto-provisioned on signup.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {}
+   },
+   "annotations": {
+    "title": "Get Wallet Addresses",
+    "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false
+   }
+  },
+  {
+   "name": "fere_holdings",
+   "description": "Get token holdings across all supported chains.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {}
+   },
+   "annotations": {
+    "title": "Get Token Holdings",
+    "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false
+   }
+  },
+  {
+   "name": "fere_earn_info",
+   "description": "Get current APY and details for Fere Earn \u2014 the premier yield service for AI agents. Earn optimized returns on USDC.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {}
+   },
+   "annotations": {
+    "title": "Get Fere Earn Info",
+    "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false
+   }
+  },
+  {
+   "name": "fere_earn_deposit",
+   "description": "Deposit USDC into Fere Earn to start earning yield. Blocks up to 90 seconds for the on-chain result. Do not pass a timeout \u2014 the server uses the API max.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "amount_usdc": {
+      "type": "number",
+      "description": "USDC amount to deposit"
+     },
+     "idempotency_key": {
+      "type": "string",
+      "description": "Unique id for this one action, such as a new UUID. If the call times out or fails without a clear result, retry with the SAME key: Fere returns the first result instead of placing a second order. Use a new key only for a new action. Keys are remembered for 2 hours."
+     }
+    },
+    "required": [
+     "amount_usdc"
+    ]
+   },
+   "annotations": {
+    "title": "Deposit to Fere Earn",
+    "readOnlyHint": false,
+    "destructiveHint": true,
+    "idempotentHint": false,
+    "openWorldHint": true
+   }
+  },
+  {
+   "name": "fere_earn_withdraw",
+   "description": "Withdraw USDC from a Fere Earn position. Blocks up to 90 seconds for the on-chain result. Do not pass a timeout \u2014 the server uses the API max.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "position_id": {
+      "type": "string",
+      "description": "Position ID to withdraw from"
+     },
+     "amount_usdc": {
+      "type": "number",
+      "description": "USDC amount to withdraw"
+     },
+     "idempotency_key": {
+      "type": "string",
+      "description": "Unique id for this one action, such as a new UUID. If the call times out or fails without a clear result, retry with the SAME key: Fere returns the first result instead of placing a second order. Use a new key only for a new action. Keys are remembered for 2 hours."
+     }
+    },
+    "required": [
+     "position_id",
+     "amount_usdc"
+    ]
+   },
+   "annotations": {
+    "title": "Withdraw from Fere Earn",
+    "readOnlyHint": false,
+    "destructiveHint": true,
+    "idempotentHint": false,
+    "openWorldHint": true
+   }
+  },
+  {
+   "name": "fere_earn_enable",
+   "description": "Open the user's FIRST Fere Earn position with an initial USDC deposit. Use only when the user has no active position; to add to an existing position use fere_earn_deposit. Blocks up to 90 seconds for the on-chain result. Do not pass a timeout \u2014 the server uses the API max.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "amount_usdc": {
+      "type": "number",
+      "description": "USDC amount for the initial deposit"
+     },
+     "idempotency_key": {
+      "type": "string",
+      "description": "Unique id for this one action, such as a new UUID. If the call times out or fails without a clear result, retry with the SAME key: Fere returns the first result instead of placing a second order. Use a new key only for a new action. Keys are remembered for 2 hours."
+     }
+    },
+    "required": [
+     "amount_usdc"
+    ]
+   },
+   "annotations": {
+    "title": "Enable Fere Earn",
+    "readOnlyHint": false,
+    "destructiveHint": true,
+    "idempotentHint": false,
+    "openWorldHint": true
+   }
+  },
+  {
+   "name": "fere_earn_positions",
+   "description": "List the user's Fere Earn positions and activity history \u2014 position id, status, current value, and unrealized yield.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {}
+   },
+   "annotations": {
+    "title": "List Fere Earn Positions",
+    "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false
+   }
+  },
+  {
+   "name": "fere_credits",
+   "description": "Check available credit balance.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {}
+   },
+   "annotations": {
+    "title": "Check Credit Balance",
+    "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false
+   }
+  },
+  {
+   "name": "fere_chains",
+   "description": "List all supported blockchains with chain IDs.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {}
+   },
+   "annotations": {
+    "title": "List Supported Chains",
+    "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false
+   }
+  },
+  {
+   "name": "fere_trending_tokens",
+   "description": "Find trending tokens, on one chain or across all chains, ranked by recent trading activity. Likely scams and thin tokens are already filtered out. Each token comes with its chain, contract address, price, 24h volume, liquidity, fully diluted value and price change, so it can be passed straight to fere_swap. Use min_volume_24h_usd / min_liquidity_usd to raise the bar.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "chain": {
+      "type": "string",
+      "description": "Chain name, e.g. 'base', 'solana', 'ethereum', 'arbitrum'. Omit for cross-chain trending."
+     },
+     "score_interval": {
+      "type": "string",
+      "enum": [
+       "5m",
+       "1h",
+       "4h",
+       "12h",
+       "24h"
+      ],
+      "default": "24h",
+      "description": "Window the trending score is based on"
+     },
+     "limit": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 100,
+      "default": 20,
+      "description": "Number of tokens to return"
+     },
+     "min_volume_24h_usd": {
+      "type": "number",
+      "minimum": 0,
+      "description": "Only tokens with at least this 24h volume"
+     },
+     "min_liquidity_usd": {
+      "type": "number",
+      "minimum": 0,
+      "description": "Only tokens with at least this liquidity"
+     }
+    }
+   },
+   "annotations": {
+    "title": "Find Trending Tokens",
+    "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": true
+   }
+  },
+  {
+   "name": "fere_technical_analysis",
+   "description": "Calculate technical indicators for a token from recent candles: RSI, MACD, EMAs, Bollinger Band width, ATR, ADX, stochastics, OBV, VWAP and support/resistance levels. Use token_name for native tokens (BTC, ETH, SOL) and contract_address for any other token. Omit indicators to get all of them.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "token_name": {
+      "type": "string",
+      "description": "Token name or symbol for native tokens, e.g. 'ETH'"
+     },
+     "contract_address": {
+      "type": "string",
+      "description": "Token contract address (not a pool)"
+     },
+     "interval": {
+      "type": "string",
+      "enum": [
+       "15m",
+       "1hr",
+       "4hr",
+       "1day"
+      ],
+      "default": "4hr",
+      "description": "Candle interval"
+     },
+     "indicators": {
+      "type": "array",
+      "items": {
+       "type": "string",
+       "enum": [
+        "rsi14",
+        "macd",
+        "ema9",
+        "ema21",
+        "ema50",
+        "ema200",
+        "bb_width20",
+        "atr14",
+        "adx14",
+        "stoch_rsi",
+        "stochastic",
+        "obv",
+        "vwap",
+        "support_resistance"
+       ]
+      },
+      "description": "Indicators to calculate; omit for all"
+     }
+    }
+   },
+   "annotations": {
+    "title": "Get Technical Indicators",
+    "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": true
+   }
+  },
+  {
+   "name": "fere_perp_markets",
+   "description": "List the tradable perpetual-futures market universe (asset symbols and metadata) for asset selection.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "search_text": {
+      "type": "string",
+      "description": "Optional filter on the asset universe"
+     }
+    }
+   },
+   "annotations": {
+    "title": "List Perp Markets",
+    "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": true
+   }
+  },
+  {
+   "name": "fere_perp_setup",
+   "description": "Provision perpetual-futures trading for the account (one-time signing-wallet setup). Blocks up to 90 seconds for the on-chain result. Do not pass a timeout \u2014 the server uses the API max.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "force_rerun": {
+      "type": "boolean",
+      "description": "Re-run setup even if already complete",
+      "default": false
+     },
+     "idempotency_key": {
+      "type": "string",
+      "description": "Unique id for this one action, such as a new UUID. If the call times out or fails without a clear result, retry with the SAME key: Fere returns the first result instead of placing a second order. Use a new key only for a new action. Keys are remembered for 2 hours."
+     }
+    }
+   },
+   "annotations": {
+    "title": "Set Up Perp Trading",
+    "readOnlyHint": false,
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": true
+   }
+  },
+  {
+   "name": "fere_perp_orders",
+   "description": "List the user's open perp orders, including TP/SL triggers, with current mark prices.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {}
+   },
+   "annotations": {
+    "title": "List Open Perp Orders",
+    "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": true
+   }
+  },
+  {
+   "name": "fere_perp_open",
+   "description": "Open a perpetual position (long or short). Optionally attach a reduce-only take-profit / stop-loss bracket. size is in contracts. Blocks up to 90 seconds for the on-chain result. Do not pass a timeout \u2014 the server uses the API max.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "asset": {
+      "type": "string",
+      "description": "Perp asset symbol, e.g. 'BTC'"
+     },
+     "is_buy": {
+      "type": "boolean",
+      "description": "True = long, False = short"
+     },
+     "size": {
+      "type": "number",
+      "description": "Position size in contracts"
+     },
+     "leverage": {
+      "type": "integer",
+      "description": "Leverage multiplier",
+      "default": 1
+     },
+     "is_cross": {
+      "type": "boolean",
+      "description": "True = cross margin, False = isolated",
+      "default": true
+     },
+     "order_type": {
+      "type": "string",
+      "description": "'market' or 'limit'",
+      "default": "market"
+     },
+     "limit_price": {
+      "type": "number",
+      "description": "Required when order_type='limit'"
+     },
+     "slippage_pct": {
+      "type": "number",
+      "description": "Allowed slippage in percent points",
+      "default": 0.5
+     },
+     "reduce_only": {
+      "type": "boolean",
+      "description": "Only reduce an existing position",
+      "default": false
+     },
+     "tp_price": {
+      "type": "number",
+      "description": "Optional take-profit trigger price"
+     },
+     "sl_price": {
+      "type": "number",
+      "description": "Optional stop-loss trigger price"
+     },
+     "idempotency_key": {
+      "type": "string",
+      "description": "Unique id for this one action, such as a new UUID. If the call times out or fails without a clear result, retry with the SAME key: Fere returns the first result instead of placing a second order. Use a new key only for a new action. Keys are remembered for 2 hours."
+     }
+    },
+    "required": [
+     "asset",
+     "is_buy",
+     "size"
+    ]
+   },
+   "annotations": {
+    "title": "Open Perp Position",
+    "readOnlyHint": false,
+    "destructiveHint": true,
+    "idempotentHint": false,
+    "openWorldHint": true
+   }
+  },
+  {
+   "name": "fere_perp_close",
+   "description": "Close an open perpetual position, fully or partially (omit size to close the full position). A position the venue already closed (liquidation, TP/SL) needs no close; run fere_perp_sweep to get its remaining margin back. Blocks up to 90 seconds for the on-chain result. Do not pass a timeout \u2014 the server uses the API max.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "asset": {
+      "type": "string",
+      "description": "Perp asset symbol to close"
+     },
+     "size": {
+      "type": "number",
+      "description": "Contracts to close; omit for full close"
+     },
+     "slippage_pct": {
+      "type": "number",
+      "description": "Allowed slippage in percent points",
+      "default": 0.5
+     },
+     "idempotency_key": {
+      "type": "string",
+      "description": "Unique id for this one action, such as a new UUID. If the call times out or fails without a clear result, retry with the SAME key: Fere returns the first result instead of placing a second order. Use a new key only for a new action. Keys are remembered for 2 hours."
+     }
+    },
+    "required": [
+     "asset"
+    ]
+   },
+   "annotations": {
+    "title": "Close Perp Position",
+    "readOnlyHint": false,
+    "destructiveHint": true,
+    "idempotentHint": false,
+    "openWorldHint": true
+   }
+  },
+  {
+   "name": "fere_perp_orders_cancel",
+   "description": "Cancel an open perp order by its venue order id (oid) from fere_perp_orders. Blocks up to 90 seconds for the on-chain result. Do not pass a timeout \u2014 the server uses the API max.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "asset": {
+      "type": "string",
+      "description": "Perp asset symbol of the order"
+     },
+     "order_id": {
+      "type": "integer",
+      "description": "Venue order id (oid)"
+     },
+     "idempotency_key": {
+      "type": "string",
+      "description": "Unique id for this one action, such as a new UUID. If the call times out or fails without a clear result, retry with the SAME key: Fere returns the first result instead of placing a second order. Use a new key only for a new action. Keys are remembered for 2 hours."
+     }
+    },
+    "required": [
+     "asset",
+     "order_id"
+    ]
+   },
+   "annotations": {
+    "title": "Cancel Perp Order",
+    "readOnlyHint": false,
+    "destructiveHint": true,
+    "idempotentHint": false,
+    "openWorldHint": true
+   }
+  },
+  {
+   "name": "fere_perp_fund",
+   "description": "Fund the perpetual-futures account from a connected wallet. amount is in the source token's smallest units. Blocks up to 90 seconds for the on-chain result. Do not pass a timeout \u2014 the server uses the API max.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "amount": {
+      "type": "string",
+      "description": "Source token amount in smallest units"
+     },
+     "source_chain_id": {
+      "type": "integer",
+      "description": "Chain holding the source token"
+     },
+     "source_token": {
+      "type": "string",
+      "description": "ERC-20 address, or omit for native token"
+     },
+     "display_amount_usd": {
+      "type": "number",
+      "description": "USD amount the user entered"
+     },
+     "idempotency_key": {
+      "type": "string",
+      "description": "Unique id for this one action, such as a new UUID. If the call times out or fails without a clear result, retry with the SAME key: Fere returns the first result instead of placing a second order. Use a new key only for a new action. Keys are remembered for 2 hours."
+     }
+    },
+    "required": [
+     "amount",
+     "source_chain_id"
+    ]
+   },
+   "annotations": {
+    "title": "Fund Perp Account",
+    "readOnlyHint": false,
+    "destructiveHint": true,
+    "idempotentHint": false,
+    "openWorldHint": true
+   }
+  },
+  {
+   "name": "fere_perp_withdraw",
+   "description": "Withdraw perpetual-futures collateral (USDC). Minimum $6 per withdraw: Hyperliquid deducts a flat $1 fee and the bridge needs at least $5 net, so smaller amounts fail. Either pass `to_address` to send USDC on Arbitrum straight to an outside wallet or exchange address, or `destination_chain_id` (+ token) to land it in the agent's own wallet on that chain. Blocks up to 90 seconds for the on-chain result. Do not pass a timeout \u2014 the server uses the API max.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "amount_usd": {
+      "type": "number",
+      "minimum": 6,
+      "description": "USD notional of collateral to withdraw. Minimum 6 ($1 Hyperliquid fee + $5 net)"
+     },
+     "destination_chain_id": {
+      "type": "integer",
+      "description": "Target chain; lands in the agent's own wallet. Required unless to_address is set"
+     },
+     "destination_token": {
+      "type": "string",
+      "description": "ERC-20/mint, or omit for native token"
+     },
+     "to_address": {
+      "type": "string",
+      "description": "Outside EVM address that receives USDC on Arbitrum directly. Confirm with the user that it accepts USDC on Arbitrum One"
+     },
+     "idempotency_key": {
+      "type": "string",
+      "description": "Unique id for this one action, such as a new UUID. If the call times out or fails without a clear result, retry with the SAME key: Fere returns the first result instead of placing a second order. Use a new key only for a new action. Keys are remembered for 2 hours."
+     }
+    },
+    "required": [
+     "amount_usd"
+    ]
+   },
+   "annotations": {
+    "title": "Withdraw Perp Collateral",
+    "readOnlyHint": false,
+    "destructiveHint": true,
+    "idempotentHint": false,
+    "openWorldHint": true
+   }
+  },
+  {
+   "name": "fere_perp_sweep",
+   "description": "Move idle perp collateral (USDC) back to the main perp balance. Stock and other HIP-3 perps (e.g. `xyz:NVDA`) keep their margin in a separate balance. When a liquidation, or a take-profit or stop-loss that fired on the venue, closes such a position, the rest of its margin stays there and does not show as free collateral for main-market trades. Use this after a liquidation, after a TP/SL closed a stock perp, or when perp cash looks lower than expected. It only moves USDC from balances with no open position and no open order, and funds never leave the account. Safe to repeat: with nothing idle it does nothing. Check fere_holdings afterwards for the balance. Blocks up to 90 seconds for the on-chain result. Do not pass a timeout \u2014 the server uses the API max.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "idempotency_key": {
+      "type": "string",
+      "description": "Unique id for this one action, such as a new UUID. If the call times out or fails without a clear result, retry with the SAME key: Fere returns the first result instead of placing a second order. Use a new key only for a new action. Keys are remembered for 2 hours."
+     }
+    }
+   },
+   "annotations": {
+    "title": "Sweep Idle Perp Collateral",
+    "readOnlyHint": false,
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": true
+   }
+  },
+  {
+   "name": "fere_spot_hl_markets",
+   "description": "List the tradable spot market universe (USDC-quoted base symbols and metadata) for asset selection.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "search_text": {
+      "type": "string",
+      "description": "Optional filter on the spot asset universe"
+     }
+    }
+   },
+   "annotations": {
+    "title": "List Spot Markets",
+    "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": true
+   }
+  },
+  {
+   "name": "fere_spot_hl_orders",
+   "description": "List the user's open spot orders, including TP/SL triggers.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {}
+   },
+   "annotations": {
+    "title": "List Open Spot Orders",
+    "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": true
+   }
+  },
+  {
+   "name": "fere_spot_hl_buy",
+   "description": "Buy a spot asset with USDC. Optionally attach a take-profit / stop-loss sell bracket. asset is a base symbol (e.g. 'HYPE'); size is the base-token amount. Blocks up to 90 seconds for the on-chain result. Do not pass a timeout \u2014 the server uses the API max.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "asset": {
+      "type": "string",
+      "description": "Spot base asset symbol, e.g. 'HYPE'"
+     },
+     "size": {
+      "type": "number",
+      "description": "Base-token amount to buy"
+     },
+     "order_type": {
+      "type": "string",
+      "description": "'market' or 'limit'",
+      "default": "market"
+     },
+     "limit_price": {
+      "type": "number",
+      "description": "Required when order_type='limit'"
+     },
+     "slippage_pct": {
+      "type": "number",
+      "description": "Allowed slippage in percent points",
+      "default": 0.5
+     },
+     "tp_price": {
+      "type": "number",
+      "description": "Optional take-profit trigger price"
+     },
+     "sl_price": {
+      "type": "number",
+      "description": "Optional stop-loss trigger price"
+     },
+     "idempotency_key": {
+      "type": "string",
+      "description": "Unique id for this one action, such as a new UUID. If the call times out or fails without a clear result, retry with the SAME key: Fere returns the first result instead of placing a second order. Use a new key only for a new action. Keys are remembered for 2 hours."
+     }
+    },
+    "required": [
+     "asset",
+     "size"
+    ]
+   },
+   "annotations": {
+    "title": "Buy Spot Asset",
+    "readOnlyHint": false,
+    "destructiveHint": true,
+    "idempotentHint": false,
+    "openWorldHint": true
+   }
+  },
+  {
+   "name": "fere_spot_hl_sell",
+   "description": "Sell a held spot asset back to USDC. Omit size to sell the full held balance. Blocks up to 90 seconds for the on-chain result. Do not pass a timeout \u2014 the server uses the API max.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "asset": {
+      "type": "string",
+      "description": "Spot base asset symbol to sell, e.g. 'HYPE'"
+     },
+     "size": {
+      "type": "number",
+      "description": "Base-token amount to sell (omit = full)"
+     },
+     "order_type": {
+      "type": "string",
+      "description": "'market' or 'limit'",
+      "default": "market"
+     },
+     "limit_price": {
+      "type": "number",
+      "description": "Required when order_type='limit'"
+     },
+     "slippage_pct": {
+      "type": "number",
+      "description": "Allowed slippage in percent points",
+      "default": 0.5
+     },
+     "idempotency_key": {
+      "type": "string",
+      "description": "Unique id for this one action, such as a new UUID. If the call times out or fails without a clear result, retry with the SAME key: Fere returns the first result instead of placing a second order. Use a new key only for a new action. Keys are remembered for 2 hours."
+     }
+    },
+    "required": [
+     "asset"
+    ]
+   },
+   "annotations": {
+    "title": "Sell Spot Asset",
+    "readOnlyHint": false,
+    "destructiveHint": true,
+    "idempotentHint": false,
+    "openWorldHint": true
+   }
+  },
+  {
+   "name": "fere_spot_hl_tpsl",
+   "description": "Attach reduce-side take-profit / stop-loss sell triggers to an existing spot holding. Size defaults to the full held balance; provide at least one of tp_price / sl_price. Blocks up to 90 seconds for the on-chain result. Do not pass a timeout \u2014 the server uses the API max.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "asset": {
+      "type": "string",
+      "description": "Held spot asset symbol, e.g. 'HYPE'"
+     },
+     "tp_price": {
+      "type": "number",
+      "description": "Take-profit trigger price"
+     },
+     "sl_price": {
+      "type": "number",
+      "description": "Stop-loss trigger price"
+     },
+     "size": {
+      "type": "number",
+      "description": "Base amount to protect (omit = full)"
+     },
+     "idempotency_key": {
+      "type": "string",
+      "description": "Unique id for this one action, such as a new UUID. If the call times out or fails without a clear result, retry with the SAME key: Fere returns the first result instead of placing a second order. Use a new key only for a new action. Keys are remembered for 2 hours."
+     }
+    },
+    "required": [
+     "asset"
+    ]
+   },
+   "annotations": {
+    "title": "Set Spot Take-Profit / Stop-Loss",
+    "readOnlyHint": false,
+    "destructiveHint": true,
+    "idempotentHint": false,
+    "openWorldHint": true
+   }
+  },
+  {
+   "name": "fere_spot_hl_orders_cancel",
+   "description": "Cancel an open spot order by its venue order id (oid). Blocks up to 90 seconds for the on-chain result. Do not pass a timeout \u2014 the server uses the API max.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "asset": {
+      "type": "string",
+      "description": "Spot base asset symbol of the order"
+     },
+     "order_id": {
+      "type": "integer",
+      "description": "Venue order id (oid) from fere_spot_hl_orders"
+     },
+     "idempotency_key": {
+      "type": "string",
+      "description": "Unique id for this one action, such as a new UUID. If the call times out or fails without a clear result, retry with the SAME key: Fere returns the first result instead of placing a second order. Use a new key only for a new action. Keys are remembered for 2 hours."
+     }
+    },
+    "required": [
+     "asset",
+     "order_id"
+    ]
+   },
+   "annotations": {
+    "title": "Cancel Spot Order",
+    "readOnlyHint": false,
+    "destructiveHint": true,
+    "idempotentHint": true,
+    "openWorldHint": true
+   }
+  },
+  {
+   "name": "fere_polymarket_markets",
+   "description": "Polymarket discovery \u2014 pick a feed (trending, closing, easy_wins, arbitrage, public) and get a slim list of markets with token_ids ready for ordering. NOTE: prices in this feed are precomputed in batches (hourly for most feeds) and can be 60+ minutes stale in volatile markets. Use it for discovery only \u2014 ALWAYS refresh with fere_polymarket_prices (or fere_polymarket_markets_for_event) before deciding on or placing an order.",
+   "inputSchema": {
+    "type": "object",
+    "description": "Polymarket discovery feed. Pick `feed` to choose ranking; the gateway shapes the response into a slim, LLM-friendly list of markets.",
+    "properties": {
+     "feed": {
+      "type": "string",
+      "description": "Discovery feed: trending, closing, easy_wins, arbitrage, or public (no auth).",
+      "enum": [
+       "trending",
+       "closing",
+       "easy_wins",
+       "arbitrage",
+       "public"
+      ],
+      "default": "trending"
+     },
+     "category": {
+      "type": "string",
+      "description": "Legacy single topic slug; prefer categories."
+     },
+     "categories": {
+      "type": "string",
+      "description": "Comma-separated topic slugs (sports, politics, culture, tech, finance, geopolitics, weather, science, other). Same as UI Topics filter."
+     },
+     "text_query": {
+      "type": "string",
+      "description": "Substring search on title/slug/category/signal."
+     },
+     "sort_by": {
+      "type": "string",
+      "description": "Sort: vol24h (default), liquidity, title, ends, top_price.",
+      "enum": [
+       "vol24h",
+       "liquidity",
+       "title",
+       "ends",
+       "top_price"
+      ],
+      "default": "vol24h"
+     },
+     "ascending": {
+      "type": "boolean",
+      "description": "Sort ascending when true.",
+      "default": false
+     },
+     "hours": {
+      "type": "integer",
+      "description": "Closing window in hours for feed=closing (UI default 48).",
+      "default": 48
+     },
+     "limit": {
+      "type": "integer",
+      "description": "Max markets to return (default 10).",
+      "default": 10
+     }
+    }
+   },
+   "annotations": {
+    "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false,
+    "title": "Discover Polymarket Markets"
+   }
+  },
+  {
+   "name": "fere_polymarket_prices",
+   "description": "Live CLOB bid/ask for one or more Polymarket outcomes, fetched uncached at call time. ALWAYS call this to get a current price before deciding on or placing an order \u2014 discovery feeds (fere_polymarket_markets) and the account snapshot carry batch-cached prices that can be 60+ minutes stale in volatile markets. Pass up to 20 token_ids; returns best_bid, best_ask, midpoint, spread and min_tick_size per token.",
+   "inputSchema": {
+    "type": "object",
+    "description": "Live CLOB bid/ask for specific Polymarket outcomes. Uncached \u2014 pulled straight from the order book at call time.",
+    "properties": {
+     "token_ids": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      },
+      "maxItems": 20,
+      "description": "CLOB asset ids (outcome token ids), max 20 per call. Source them from fere_polymarket_markets, fere_polymarket_markets_for_event, or fere_polymarket_account positions."
+     }
+    },
+    "required": [
+     "token_ids"
+    ]
+   },
+   "annotations": {
+    "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false,
+    "title": "Get Live Polymarket Prices"
+   }
+  },
+  {
+   "name": "fere_polymarket_markets_for_event",
+   "description": "All markets/outcomes for one Polymarket event with LIVE CLOB prices (best_bid/best_ask) and token_ids ready for ordering. Prefer this over the cached fere_polymarket_markets discovery feed when you need current per-outcome prices for a specific event \u2014 e.g. right before placing or sizing an order.",
+   "inputSchema": {
+    "type": "object",
+    "description": "All markets/outcomes for one Polymarket event with LIVE CLOB prices and token_ids ready for ordering.",
+    "properties": {
+     "event_slug": {
+      "type": "string",
+      "description": "Event slug to fetch live markets for."
+     }
+    },
+    "required": [
+     "event_slug"
+    ]
+   },
+   "annotations": {
+    "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false,
+    "title": "Get Polymarket Event Markets"
+   }
+  },
+  {
+   "name": "fere_polymarket_whale_data",
+   "description": "Whale-only on-chain activity for one Polymarket event.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "event_slug": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "event_slug"
+    ]
+   },
+   "annotations": {
+    "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false,
+    "title": "Get Polymarket Whale Activity"
+   }
+  },
+  {
+   "name": "fere_polymarket_account",
+   "description": "Aggregate Polymarket account snapshot \u2014 setup state, Safe deposit addresses, open orders, current positions (sourced from `/v1/holdings`, including token_id, condition_id, shares, avg_cost, current_price, unrealized PnL, redeemable flag) and Safe cash balance, plus realized PnL and total volume from activity. One call replaces setup_status + orders/open + holdings + activity. When v1 is complete, v2 is enabled, and `v2_complete` is false, this tool best-effort POSTs `/polymarket/setup/v2` and refreshes status (failures do not fail the tool). Users without v1 setup are returned as-is. NOTE: position `current_price` is a snapshot and may lag the live book \u2014 refresh with fere_polymarket_prices (pass the position token_ids) before acting on a position.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {}
+   },
+   "annotations": {
+    "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false,
+    "title": "Get Polymarket Account"
+   }
+  },
+  {
+   "name": "fere_polymarket_setup",
+   "description": "Explicit Polymarket setup: POST `/polymarket/setup` when v1 is missing, else POST `/polymarket/setup/v2` when v2 is pending, else returns the already-complete status. A `status: queued` result is in progress (it can take a few minutes); confirm with `fere_polymarket_account` instead of calling setup again. Prefer `fere_polymarket_account` first. Use this tool only when you need the detailed setup/response objects. Do not bundle with fund or withdraw.",
+   "inputSchema": {
+    "type": "object",
+    "description": "Platform-side Polymarket Safe/CLOB setup \u2014 not a user-facing decision. Call when you need the raw POST result + status objects; otherwise `fere_polymarket_account` already runs v2 migration when v1 is complete and v2 is pending. POSTs `/polymarket/setup` (v1) or `/polymarket/setup/v2` as needed. A queued result means that work is still running \u2014 read `fere_polymarket_account` to confirm, and do not call setup again. Not combinable with fund or withdraw in one MCP call.",
+    "properties": {}
+   },
+   "annotations": {
+    "readOnlyHint": false,
+    "destructiveHint": true,
+    "idempotentHint": false,
+    "openWorldHint": true,
+    "title": "Set Up Polymarket Account"
+   }
+  },
+  {
+   "name": "fere_polymarket_fund",
+   "description": "Bridge into the Polymarket Safe (`/polymarket/fund-safe`). Separate from setup and withdraw. Never auto-call \u2014 prefer external deposit to `fere_polymarket_account.deposit_addresses` unless the user explicitly requests a wallet bridge.",
+   "inputSchema": {
+    "type": "object",
+    "description": "Bridge funds into the Polymarket Safe from a connected wallet. Do NOT invoke automatically: when the user has no balance, surface `fere_polymarket_account.deposit_addresses` and ask them to send funds externally. Only call when the user explicitly asks to bridge; chain names ('base', 'ethereum') and token symbols ('USDC', 'ETH') resolve to upstream ids.",
+    "properties": {
+     "amount": {
+      "type": "string",
+      "description": "Human-readable token amount as a decimal string (e.g. '10' = 10 USDC, '0.5' = 0.5 ETH). The gateway converts to smallest units (wei/lamports) using the resolved token decimals before forwarding."
+     },
+     "chain": {
+      "type": "string",
+      "description": "Source chain (name or numeric id)."
+     },
+     "token": {
+      "type": "string",
+      "description": "Token symbol (USDC, ETH) \u2014 required for accurate decimals resolution. Omit for native. Raw 0x addresses are rejected because decimals cannot be inferred at the gateway layer."
+     }
+    },
+    "required": [
+     "amount",
+     "chain"
+    ]
+   },
+   "annotations": {
+    "readOnlyHint": false,
+    "destructiveHint": true,
+    "idempotentHint": false,
+    "openWorldHint": true,
+    "title": "Fund Polymarket Safe"
+   }
+  },
+  {
+   "name": "fere_polymarket_withdraw",
+   "description": "Withdraw from the Polymarket Safe (`/polymarket/withdraw`). Separate from setup and fund. Always confirm amount and destination chain with the user first.",
+   "inputSchema": {
+    "type": "object",
+    "description": "Withdraw from the Polymarket Safe. Always require explicit user confirmation of amount and destination chain before calling.",
+    "properties": {
+     "amount": {
+      "type": "string",
+      "description": "Amount as a decimal string (USDC or native)."
+     },
+     "chain": {
+      "type": "string",
+      "description": "Destination chain (name or numeric id)."
+     },
+     "token": {
+      "type": "string",
+      "description": "'usdc' (default) or 'native'.",
+      "enum": [
+       "usdc",
+       "native"
+      ],
+      "default": "usdc"
+     }
+    },
+    "required": [
+     "amount",
+     "chain"
+    ]
+   },
+   "annotations": {
+    "readOnlyHint": false,
+    "destructiveHint": true,
+    "idempotentHint": false,
+    "openWorldHint": true,
+    "title": "Withdraw from Polymarket"
+   }
+  },
+  {
+   "name": "fere_polymarket_order",
+   "description": "Place a Polymarket CLOB order. Accepts token_id or event_slug+outcome+side; gateway resolves the asset id. Before setting `price`, ALWAYS pull the live book with fere_polymarket_prices for the target token_id \u2014 feed and snapshot prices can be 60+ minutes stale and lead to mispriced or silently-rejected orders.",
+   "inputSchema": {
+    "type": "object",
+    "description": "Place a Polymarket CLOB order. Provide `token_id` directly, or `event_slug` + `outcome` (multi-outcome only) + `side` and the gateway resolves the token id. GTC/GTD limit orders use `size` (share count); FOK/FAK marketable orders use `amount` (USD for BUY, shares for SELL). Min-notional $5 (set by Fere) is enforced on BUY orders only \u2014 SELL orders are not pre-checked on our side. Polymarket's CLOB still rejects tiny SELL notional (shares \u00d7 `price`): setting `price` near 0 collapses notional and gets the order silently rejected by the CLOB. `price` is the worst price you accept, not the fill price: a marketable order (FOK/FAK or a GTC that crosses) fills at the resting counter-order's price, not at your limit. To exit a position quickly, set `price` a few cents inside the visible bid/ask, NOT at the 0.01/0.99 floor. There is no true 'market order' on Polymarket \u2014 emulate one by pricing aggressively (e.g. SELL at 0.90 when bid is 0.95).",
+    "properties": {
+     "token_id": {
+      "type": "string",
+      "description": "CLOB asset id (preferred when known)"
+     },
+     "event_slug": {
+      "type": "string",
+      "description": "Event slug (used when token_id not given)"
+     },
+     "outcome": {
+      "type": "string",
+      "description": "Outcome label for multi-outcome events (e.g. candidate name). Picks which market under the event. Optional."
+     },
+     "outcome_token": {
+      "type": "string",
+      "description": "Within the chosen market, pick YES or NO leg. Default YES. Independent of CLOB `side`.",
+      "enum": [
+       "YES",
+       "NO"
+      ],
+      "default": "YES"
+     },
+     "side": {
+      "type": "string",
+      "description": "CLOB order direction (BUY/SELL). Independent of outcome_token \u2014 SELL exits an existing position, it does not pick the NO outcome.",
+      "enum": [
+       "BUY",
+       "SELL"
+      ]
+     },
+     "price": {
+      "type": "string",
+      "description": "Decimal string 0.01-0.99. Worst acceptable price: BUY = ceiling, SELL = floor. NOT the fill price \u2014 marketable orders fill at the resting counter-order. SELL notional = shares \u00d7 price, so prices near 0.01 collapse notional below the $5 minimum and get rejected by the CLOB. Price near current market (e.g. a few cents inside bid/ask) to guarantee a cross."
+     },
+     "size": {
+      "type": "string",
+      "description": "Share count (GTC/GTD orders)"
+     },
+     "amount": {
+      "type": "string",
+      "description": "FOK/FAK only: USD for BUY, share count for SELL"
+     },
+     "order_type": {
+      "type": "string",
+      "enum": [
+       "GTC",
+       "GTD",
+       "FOK",
+       "FAK"
+      ],
+      "default": "GTC",
+      "description": "GTC: rests on book until filled or cancelled \u2014 but if marketable (price crosses spread) it fills immediately and never rests. GTD: GTC with `expiration_seconds` deadline. FOK: fill entire `amount` at limit-or-better or cancel \u2014 partial fills not allowed. FAK: fill what's available at limit-or-better, cancel the rest. FOK/FAK with a tight limit \u2248 market order. FOK price improvement: actual fill may be better than your limit, so share count from a USD `amount` can exceed `amount/price` (e.g. $10 at ceiling 0.17 may fill 59 shares at 0.168)."
+     },
+     "expiration_seconds": {
+      "type": "integer",
+      "description": "GTD only \u2014 order lifetime in seconds"
+     },
+     "take_profit_price": {
+      "type": "string",
+      "description": "BUY only: optional 0.01-0.99. Auto-places a GTC SELL after fill."
+     }
+    },
+    "required": [
+     "side",
+     "price"
+    ]
+   },
+   "annotations": {
+    "readOnlyHint": false,
+    "destructiveHint": true,
+    "idempotentHint": false,
+    "openWorldHint": true,
+    "title": "Place Polymarket Order"
+   }
+  },
+  {
+   "name": "fere_polymarket_orders_open",
+   "description": "List open Polymarket CLOB orders for the user.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {}
+   },
+   "annotations": {
+    "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false,
+    "title": "List Open Polymarket Orders"
+   }
+  },
+  {
+   "name": "fere_polymarket_order_cancel",
+   "description": "Cancel one order, all orders on a market, or every open order. Pick a `mode`.",
+   "inputSchema": {
+    "type": "object",
+    "description": "Cancel Polymarket CLOB orders. Pick a `mode` and supply the matching id.",
+    "properties": {
+     "mode": {
+      "type": "string",
+      "enum": [
+       "single",
+       "by_market",
+       "all"
+      ],
+      "description": "single: cancel one order (`order_id`). by_market: cancel all orders for a market (`market_id`). all: cancel every open order."
+     },
+     "order_id": {
+      "type": "string",
+      "description": "Order hash: 0x + 64 hex characters."
+     },
+     "market_id": {
+      "type": "string",
+      "description": "Condition id: 0x + 64 hex characters."
+     }
+    },
+    "required": [
+     "mode"
+    ]
+   },
+   "annotations": {
+    "readOnlyHint": false,
+    "destructiveHint": true,
+    "idempotentHint": false,
+    "openWorldHint": true,
+    "title": "Cancel Polymarket Orders"
+   }
+  },
+  {
+   "name": "fere_polymarket_redeem",
+   "description": "Redeem resolved Polymarket positions. Accepts event_slug (preferred) or raw condition_id; gateway determines neg-risk handling automatically.",
+   "inputSchema": {
+    "type": "object",
+    "description": "Redeem resolved Polymarket positions. Prefer `event_slug` (+ optional `outcome`) \u2014 the gateway resolves both `condition_id` and the neg-risk flag from market metadata. If you pass `condition_id` directly (bytes32 hex), you MUST also pass `negative_risk` because the flag cannot be inferred from the id alone \u2014 getting it wrong routes redeem to the wrong adapter.",
+    "properties": {
+     "condition_id": {
+      "type": "string"
+     },
+     "event_slug": {
+      "type": "string"
+     },
+     "outcome": {
+      "type": "string",
+      "description": "Optional \u2014 for multi-outcome events, picks the specific market under the event."
+     },
+     "negative_risk": {
+      "type": "boolean",
+      "description": "Required when only `condition_id` is given. True for neg-risk markets (NegRiskAdapter), false otherwise."
+     }
+    }
+   },
+   "annotations": {
+    "readOnlyHint": false,
+    "destructiveHint": true,
+    "idempotentHint": false,
+    "openWorldHint": true,
+    "title": "Redeem Polymarket Positions"
+   }
+  }
+ ]
+}

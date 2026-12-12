@@ -1,0 +1,1 @@
+{"chains": [{"name": "Ethereum", "chain_id": 1}, {"name": "Base", "chain_id": 8453}, {"name": "Arbitrum", "chain_id": 42161}, {"name": "BNB", "chain_id": 56}, {"name": "Polygon", "chain_id": 137}, {"name": "Robinhood Chain", "chain_id": 4663}, {"name": "Solana", "chain_id": 7565164}]}
