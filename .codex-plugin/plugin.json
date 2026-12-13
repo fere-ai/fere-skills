@@ -1,7 +1,7 @@
 {
-  "name": "fere-skills",
-  "version": "0.1.0",
-  "description": "FereAI skills for one wallet: swaps, bridges, Hyperliquid, Polymarket, and Earn.",
+  "name": "fere-ai",
+  "version": "1.0.0",
+  "description": "Trade crypto from Claude and Cursor with your Fere AI account: gasless swaps and bridges on 7 chains, trending tokens and technical signals, Hyperliquid perps, Polymarket and USDC yield.",
   "author": {
     "name": "FereAI",
     "url": "https://github.com/fere-ai"
@@ -10,10 +10,15 @@
   "repository": "https://github.com/fere-ai/fere-skills",
   "skills": "./skills/",
   "interface": {
-    "displayName": "Fere Skills",
-    "shortDescription": "Trade with one FereAI wallet: swaps, bridges, perps, Polymarket, and yield.",
+    "displayName": "Fere AI",
+    "shortDescription": "Trade crypto with your Fere AI account: swaps, signals, perps, Polymarket and yield.",
     "developerName": "FereAI",
     "category": "Productivity",
-    "capabilities": ["Interactive", "Read", "Write"]
-  }
+    "capabilities": [
+      "Interactive",
+      "Read",
+      "Write"
+    ]
+  },
+  "license": "MIT"
 }

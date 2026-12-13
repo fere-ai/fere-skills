@@ -5,9 +5,9 @@
   },
   "plugins": [
     {
-      "name": "fere-skills",
-      "version": "0.1.0",
-      "description": "One wallet on FereAI: swaps, bridges, Hyperliquid, Polymarket, and Earn.",
+      "name": "fere-ai",
+      "version": "1.0.0",
+      "description": "Trade crypto from Claude and Cursor with your Fere AI account: gasless swaps and bridges on 7 chains, trending tokens and technical signals, Hyperliquid perps, Polymarket and USDC yield.",
       "source": {
         "source": "local",
         "path": "./"

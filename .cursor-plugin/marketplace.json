@@ -1,0 +1,16 @@
+{
+  "name": "fere-skills",
+  "owner": {
+    "name": "FereAI"
+  },
+  "metadata": {
+    "description": "Fere AI plugins for Cursor."
+  },
+  "plugins": [
+    {
+      "name": "fere-ai",
+      "source": "./",
+      "description": "Trade crypto from Claude and Cursor with your Fere AI account: gasless swaps and bridges on 7 chains, trending tokens and technical signals, Hyperliquid perps, Polymarket and USDC yield."
+    }
+  ]
+}

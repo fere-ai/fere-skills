@@ -1,0 +1,24 @@
+{
+  "name": "fere-ai",
+  "displayName": "Fere AI",
+  "version": "1.0.0",
+  "description": "Trade crypto from Claude and Cursor with your Fere AI account: gasless swaps and bridges on 7 chains, trending tokens and technical signals, Hyperliquid perps, Polymarket and USDC yield.",
+  "author": {
+    "name": "FereAI",
+    "url": "https://www.fereai.xyz"
+  },
+  "license": "MIT",
+  "keywords": [
+    "crypto",
+    "trading",
+    "defi",
+    "swap",
+    "polymarket",
+    "hyperliquid",
+    "perps",
+    "mcp"
+  ],
+  "logo": "assets/logo.svg",
+  "homepage": "https://docs.fereai.xyz/mcp",
+  "repository": "https://github.com/fere-ai/fere-skills"
+}

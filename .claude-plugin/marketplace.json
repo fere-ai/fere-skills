@@ -1,24 +1,16 @@
 {
   "$schema": "https://json.schemastore.org/claude-code-marketplace.json",
   "name": "fere-skills",
-  "description": "FereAI skills for trading with one wallet.",
+  "description": "Fere AI plugins for Claude Code.",
   "owner": {
     "name": "FereAI",
     "url": "https://github.com/fere-ai"
   },
-  "metadata": {
-    "description": "FereAI skills",
-    "version": "0.1.0"
-  },
   "plugins": [
     {
-      "name": "fere-skills",
-      "description": "One wallet on FereAI: swaps, bridges, Hyperliquid, Polymarket, and Earn.",
-      "source": "./",
-      "strict": false,
-      "skills": [
-        "./skills/fere"
-      ]
+      "name": "fere-ai",
+      "description": "Trade crypto from Claude and Cursor with your Fere AI account: gasless swaps and bridges on 7 chains, trending tokens and technical signals, Hyperliquid perps, Polymarket and USDC yield.",
+      "source": "./"
     }
   ]
 }
