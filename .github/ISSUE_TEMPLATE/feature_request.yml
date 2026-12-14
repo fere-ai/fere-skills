@@ -1,0 +1,21 @@
+name: Feature or skill idea
+description: Suggest a new skill, command, eval or improvement.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: request
+    attributes:
+      label: What you'd like to ask the agent
+      description: Write it the way you'd type it in chat.
+      placeholder: "Alert me when ETH funding turns negative and open a small long"
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Why it would help
+  - type: textarea
+    id: tools
+    attributes:
+      label: Fere tools it would use, if you know
+      placeholder: fere_perp_markets, fere_perp_open

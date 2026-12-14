@@ -1,0 +1,11 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Report a security issue
+    url: https://docs.fereai.xyz/legal/security-policy
+    about: Please report security problems privately, not in a public issue.
+  - name: Account or app support
+    url: https://docs.fereai.xyz/support
+    about: Questions about your Fere account, deposits or the Fere app.
+  - name: Request Agent Builder access
+    url: https://www.fereai.xyz/research
+    about: Needed for trending tokens, technical signals and Polymarket discovery.

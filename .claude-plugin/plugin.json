@@ -18,7 +18,15 @@
     "polymarket",
     "hyperliquid",
     "perps",
-    "mcp"
+    "mcp",
+    "ai-trading",
+    "trading-agent",
+    "prediction-markets",
+    "perpetual-futures",
+    "solana",
+    "base",
+    "claude-code",
+    "agent-skills"
   ],
   "icon": "./assets/logo.svg",
   "documentationUrl": "https://docs.fereai.xyz/mcp",
