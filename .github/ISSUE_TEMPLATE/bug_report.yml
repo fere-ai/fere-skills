@@ -1,0 +1,51 @@
+name: Bug report
+description: Something in the plugin, a skill or a command didn't work as expected.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting. Please remove wallet addresses, transaction hashes you'd rather keep private, and any keys before posting. For a security problem, follow SECURITY.md instead of opening an issue.
+  - type: dropdown
+    id: client
+    attributes:
+      label: Client
+      options:
+        - Claude Code
+        - Claude (claude.ai or desktop)
+        - Cursor
+        - Codex
+        - Other MCP client
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Plugin version
+      description: From the plugin list in your client, if you can see it.
+      placeholder: 1.0.0
+  - type: textarea
+    id: asked
+    attributes:
+      label: What you asked the agent
+      placeholder: "Swap 20 USDC for ETH on Base"
+    validations:
+      required: true
+  - type: textarea
+    id: happened
+    attributes:
+      label: What happened
+      description: Include the tool name and any error text, such as research_access_required or a 409.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: Privacy
+      options:
+        - label: I removed keys and personal details from this report.
+          required: true
