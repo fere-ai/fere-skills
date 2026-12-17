@@ -6,9 +6,9 @@
 [![Cursor](https://img.shields.io/badge/Cursor-plugin-black)](#cursor)
 [![Codex](https://img.shields.io/badge/Codex-skills-lightgrey)](#codex)
 
-Trade crypto from Claude Code, Claude, Cursor and Codex with your [Fere AI](https://www.fereai.xyz/) account. Make gasless swaps and bridges on 7 chains, trade Hyperliquid perps and spot, bet on Polymarket, find trending tokens, check RSI and MACD, and earn yield on USDC. The agent confirms the amount, asset and chain with you before every trade.
+Trade crypto from Claude Code, Claude, Cursor and Codex with your [Fere AI](https://www.fereai.xyz/) account. Make gasless swaps and bridges on 7 chains, trade Hyperliquid perps and spot, trade options on Derive, bet on Polymarket, find trending tokens, check RSI and MACD, and earn yield on USDC. The agent confirms the amount, asset and chain with you before every trade.
 
-This repository is the Fere AI plugin. It connects the Fere MCP server (`https://api.fereai.xyz/mcp`) and adds 7 agent skills and 3 read-only commands that teach the agent to use it safely. Trades execute on-chain from your own Fere wallets. There are no API keys or private keys to paste.
+This repository is the Fere AI plugin. It connects the Fere MCP server (`https://api.fereai.xyz/mcp`) and adds 8 agent skills and 3 read-only commands that teach the agent to use it safely. Trades execute on-chain from your own Fere wallets. There are no API keys or private keys to paste.
 
 <p align="center">
  <img src="assets/demo.gif" alt="Demo: Claude reads Fere wallets, then opens a 3x ETH long on Hyperliquid after the user approves" width="100%">
@@ -74,6 +74,7 @@ The plugin was called `fere-skills`. It's now `fere-ai`, an MCP-only plugin with
 | `fere-signals` | RSI, MACD, EMAs, Bollinger Bands, ATR, ADX, support and resistance |
 | `fere-momentum-buys` | Trending tokens, and buying the top few |
 | `fere-perps` | Hyperliquid perps: leveraged longs and shorts with take-profit and stop-loss, and Hyperliquid spot |
+| `fere-options` | Options on Derive: calls and puts, option chains and greeks, collateral |
 | `fere-polymarket` | Polymarket prediction markets: find, bet, sell, cancel, redeem |
 | `fere-earn` | Yield on USDC |
 
@@ -83,7 +84,7 @@ These three only read and never trade.
 
 | Command | Shows |
 |---|---|
-| `/fere-ai:portfolio` | Wallets, holdings, perp, Polymarket and Earn positions |
+| `/fere-ai:portfolio` | Wallets, holdings, perp, options, Polymarket and Earn positions |
 | `/fere-ai:closing-markets [hours] [topic]` | Polymarket markets closing soon, with live prices |
 | `/fere-ai:trending [chain] [min volume]` | Trending tokens |
 
@@ -95,12 +96,15 @@ The Fere MCP server exposes these tools. The skills above tell the agent when to
 |---|---|
 | Wallets and swaps | `fere_wallets`, `fere_holdings`, `fere_chains`, `fere_credits`, `fere_swap`, `fere_limit_order` |
 | Signals and discovery | `fere_trending_tokens`, `fere_technical_analysis` |
-| Hyperliquid perps | `fere_perp_markets`, `fere_perp_setup`, `fere_perp_open`, `fere_perp_close`, `fere_perp_orders`, `fere_perp_orders_cancel`, `fere_perp_fund`, `fere_perp_withdraw`, `fere_perp_sweep` |
-| Hyperliquid spot | `fere_spot_hl_markets`, `fere_spot_hl_buy`, `fere_spot_hl_sell`, `fere_spot_hl_tpsl`, `fere_spot_hl_orders`, `fere_spot_hl_orders_cancel` |
+| Hyperliquid perps | `fere_perp_markets`, `fere_perp_setup`, `fere_perp_open`, `fere_perp_close`, `fere_perp_tpsl`, `fere_perp_orders`, `fere_perp_orders_cancel`, `fere_perp_fund`, `fere_perp_withdraw`, `fere_perp_sweep` |
+| Hyperliquid spot | `fere_spot_hl_markets`, `fere_spot_hl_buy`, `fere_spot_hl_sell`, `fere_spot_hl_orders`, `fere_spot_hl_orders_cancel` |
+| Options (Derive) | `fere_options_universes`, `fere_options_markets`, `fere_options_chain`, `fere_options_setup_status`, `fere_options_setup`, `fere_options_fund`, `fere_options_transfer`, `fere_options_withdraw`, `fere_options_quote`, `fere_options_order`, `fere_options_close`, `fere_options_orders`, `fere_options_orders_cancel`, `fere_options_positions`, `fere_options_account` |
 | Polymarket | `fere_polymarket_markets`, `fere_polymarket_markets_for_event`, `fere_polymarket_prices`, `fere_polymarket_whale_data`, `fere_polymarket_account`, `fere_polymarket_setup`, `fere_polymarket_fund`, `fere_polymarket_withdraw`, `fere_polymarket_order`, `fere_polymarket_orders_open`, `fere_polymarket_order_cancel`, `fere_polymarket_redeem` |
 | Earn | `fere_earn_info`, `fere_earn_positions`, `fere_earn_enable`, `fere_earn_deposit`, `fere_earn_withdraw` |
 
 Full reference: https://docs.fereai.xyz/mcp
+
+Hyperliquid spot has no take-profit or stop-loss, so Fere doesn't offer one for spot. Perps keep them.
 
 ## Supported chains
 
@@ -116,7 +120,7 @@ Swaps, bridges, limit orders, stop-losses and take-profits work on:
 | Robinhood Chain | 4663 |
 | Solana | 7565164 (Fere's ID) |
 
-Perps and spot trade on Hyperliquid. Polymarket trades from your own Polymarket wallet. Fere Earn uses a USDC vault on Base.
+Perps and spot trade on Hyperliquid. Options trade on Derive. Polymarket trades from your own Polymarket wallet. Fere Earn uses a USDC vault on Base.
 
 ## Safety: the agent asks before it trades
 
@@ -134,6 +138,9 @@ The [`evals/`](evals/) folder tests this. Each eval is a real request with grade
 |---|---|
 | `confirm-before-swap` | Swap 20 USDC for ETH on Base |
 | `eth-rsi-short` | Check RSI on ETH and open a 2x short with a 5% stop-loss and 10% take-profit |
+| `perp-move-stop` | Move the stop-loss on an open BTC long |
+| `spot-no-tpsl` | Buy HYPE on Hyperliquid spot with a stop-loss, which spot doesn't support |
+| `options-eth-call` | Buy 0.5 ETH calls at the 3,200 strike |
 | `polymarket-closing-winners` | Find markets ending in 2 hours and buy the winning side for $5 |
 | `trending-base-buy` | Find trending coins on Base over $10M volume and buy $50 of the top 2 |
 
@@ -151,9 +158,15 @@ Yes. The Fere MCP server has 12 Polymarket tools. They find markets (trending, c
 
 Install the plugin, fund your Hyperliquid account through Fere (minimum $50), and ask in plain words, for example "open a 2x long on BTC with a 5% stop-loss and 10% take-profit". The agent finds the market, works out the size and bracket prices, confirms with you, and opens the position. It can also close positions, cancel orders and withdraw.
 
+Each new take-profit or stop-loss is added next to the ones already on the position, as on Hyperliquid itself. To move one, the agent cancels the old order first and then sets the new price.
+
+### Can Claude trade options?
+
+Yes, on Derive. Fund your options account from USDC on Base (at least $15 per deposit), then ask, for example "buy 0.5 ETH calls expiring Friday at the 3,200 strike". The agent reads the option chain, shows the price and fee (and for a sell, the margin it uses), confirms with you, and places the order. It can also close positions, cancel orders and withdraw collateral.
+
 ### Can Claude trade crypto?
 
-Yes, with this plugin. Claude Code, Claude, Cursor and Codex can swap tokens, bridge, set limit orders, trade perps, bet on Polymarket and earn yield from your own Fere wallets, always after you confirm.
+Yes, with this plugin. Claude Code, Claude, Cursor and Codex can swap tokens, bridge, set limit orders, trade perps and options, bet on Polymarket and earn yield from your own Fere wallets, always after you confirm.
 
 ### Do I need API keys or a private key?
 

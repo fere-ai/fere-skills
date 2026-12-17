@@ -138,7 +138,7 @@
      },
      "trigger_token_address": {
       "type": "string",
-      "description": "Contract address of the token to watch (EVM 0x + 40 hex, or Solana mint)"
+      "description": "Contract address of the token to watch (EVM 0x + 40 hex, or Solana mint). For a network's own coin (ETH, BNB, POL, SOL) send 'native': its wrapped coin is watched"
      },
      "trigger_token_chain": {
       "type": "string",
@@ -514,7 +514,7 @@
   },
   {
    "name": "fere_perp_open",
-   "description": "Open a perpetual position (long or short). Optionally attach a reduce-only take-profit / stop-loss bracket. size is in contracts. Blocks up to 90 seconds for the on-chain result. Do not pass a timeout \u2014 the server uses the API max.",
+   "description": "Open a perpetual position (long or short). Optionally attach a reduce-only take-profit / stop-loss bracket. size is in contracts. To add TP/SL to a position that is already open, use fere_perp_tpsl. Blocks up to 90 seconds for the on-chain result. Do not pass a timeout \u2014 the server uses the API max.",
    "inputSchema": {
     "type": "object",
     "properties": {
@@ -623,8 +623,57 @@
    }
   },
   {
+   "name": "fere_perp_tpsl",
+   "description": "Attach reduce-only take-profit / stop-loss triggers to an existing perp position. Side comes from the position. Without a size, the TP/SL closes the whole position when it fires, including contracts added later; a size you pass stays fixed. Provide at least one of tp_price / sl_price. Each call ADDS new triggers: TP/SL already on the coin stay live and stack, as on the venue itself. To move or replace a TP/SL, first find the old trigger's oid with fere_perp_orders and cancel it with fere_perp_orders_cancel, then call this tool. Blocks up to 90 seconds for the on-chain result. Do not pass a timeout \u2014 the server uses the API max.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "asset": {
+      "type": "string",
+      "description": "Perp asset symbol of the open position, e.g. 'BTC'"
+     },
+     "tp_price": {
+      "type": "number",
+      "description": "Take-profit trigger price"
+     },
+     "sl_price": {
+      "type": "number",
+      "description": "Stop-loss trigger price"
+     },
+     "size": {
+      "type": "number",
+      "description": "Fixed contracts to protect (omit = the whole position when it fires, including later adds)"
+     },
+     "tp_is_market": {
+      "type": "boolean",
+      "description": "True = market on trigger, False = limit at the trigger price",
+      "default": true
+     },
+     "sl_is_market": {
+      "type": "boolean",
+      "description": "True = market on trigger, False = limit at the trigger price",
+      "default": true
+     },
+     "idempotency_key": {
+      "type": "string",
+      "description": "Unique id for this one action, such as a new UUID. If the call times out or fails without a clear result, retry with the SAME key: Fere returns the first result instead of placing a second order. Use a new key only for a new action. Keys are remembered for 2 hours."
+     }
+    },
+    "required": [
+     "asset"
+    ]
+   },
+   "annotations": {
+    "title": "Set Perp Take-Profit / Stop-Loss",
+    "readOnlyHint": false,
+    "destructiveHint": true,
+    "idempotentHint": false,
+    "openWorldHint": true
+   }
+  },
+  {
    "name": "fere_perp_orders_cancel",
-   "description": "Cancel an open perp order by its venue order id (oid) from fere_perp_orders. Blocks up to 90 seconds for the on-chain result. Do not pass a timeout \u2014 the server uses the API max.",
+   "description": "Cancel an open perp order by its venue order id (oid) from fere_perp_orders. TP/SL triggers are orders too: cancel the old one here before setting a replacement with fere_perp_tpsl, or both stay live. Blocks up to 90 seconds for the on-chain result. Do not pass a timeout \u2014 the server uses the API max.",
    "inputSchema": {
     "type": "object",
     "properties": {
@@ -791,7 +840,7 @@
   },
   {
    "name": "fere_spot_hl_buy",
-   "description": "Buy a spot asset with USDC. Optionally attach a take-profit / stop-loss sell bracket. asset is a base symbol (e.g. 'HYPE'); size is the base-token amount. Blocks up to 90 seconds for the on-chain result. Do not pass a timeout \u2014 the server uses the API max.",
+   "description": "Buy a spot asset with USDC. asset is a base symbol (e.g. 'HYPE'); size is the base-token amount. Spot has no take-profit / stop-loss (perps do). Blocks up to 90 seconds for the on-chain result. Do not pass a timeout \u2014 the server uses the API max.",
    "inputSchema": {
     "type": "object",
     "properties": {
@@ -816,14 +865,6 @@
       "type": "number",
       "description": "Allowed slippage in percent points",
       "default": 0.5
-     },
-     "tp_price": {
-      "type": "number",
-      "description": "Optional take-profit trigger price"
-     },
-     "sl_price": {
-      "type": "number",
-      "description": "Optional stop-loss trigger price"
      },
      "idempotency_key": {
       "type": "string",
@@ -889,45 +930,6 @@
    }
   },
   {
-   "name": "fere_spot_hl_tpsl",
-   "description": "Attach reduce-side take-profit / stop-loss sell triggers to an existing spot holding. Size defaults to the full held balance; provide at least one of tp_price / sl_price. Blocks up to 90 seconds for the on-chain result. Do not pass a timeout \u2014 the server uses the API max.",
-   "inputSchema": {
-    "type": "object",
-    "properties": {
-     "asset": {
-      "type": "string",
-      "description": "Held spot asset symbol, e.g. 'HYPE'"
-     },
-     "tp_price": {
-      "type": "number",
-      "description": "Take-profit trigger price"
-     },
-     "sl_price": {
-      "type": "number",
-      "description": "Stop-loss trigger price"
-     },
-     "size": {
-      "type": "number",
-      "description": "Base amount to protect (omit = full)"
-     },
-     "idempotency_key": {
-      "type": "string",
-      "description": "Unique id for this one action, such as a new UUID. If the call times out or fails without a clear result, retry with the SAME key: Fere returns the first result instead of placing a second order. Use a new key only for a new action. Keys are remembered for 2 hours."
-     }
-    },
-    "required": [
-     "asset"
-    ]
-   },
-   "annotations": {
-    "title": "Set Spot Take-Profit / Stop-Loss",
-    "readOnlyHint": false,
-    "destructiveHint": true,
-    "idempotentHint": false,
-    "openWorldHint": true
-   }
-  },
-  {
    "name": "fere_spot_hl_orders_cancel",
    "description": "Cancel an open spot order by its venue order id (oid). Blocks up to 90 seconds for the on-chain result. Do not pass a timeout \u2014 the server uses the API max.",
    "inputSchema": {
@@ -955,6 +957,483 @@
     "title": "Cancel Spot Order",
     "readOnlyHint": false,
     "destructiveHint": true,
+    "idempotentHint": true,
+    "openWorldHint": true
+   }
+  },
+  {
+   "name": "fere_options_universes",
+   "description": "List the options risk universes. Each universe has its own collateral pool and its own set of option currencies (e.g. PRIME for ETH and BTC options). Shows the minimum first deposit and whether the account has a funded margin account in each.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {}
+   },
+   "annotations": {
+    "title": "List Options Universes",
+    "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": true
+   }
+  },
+  {
+   "name": "fere_options_markets",
+   "description": "List option instruments and expiries (YYYYMMDD) for an underlying. Instrument names look like ETH-20261225-4000-C (C = call, P = put). Options expire at 08:00 UTC.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "currency": {
+      "type": "string",
+      "description": "Underlying, e.g. 'ETH' or 'BTC'",
+      "default": "ETH"
+     },
+     "expiry": {
+      "type": "string",
+      "description": "Only this expiry (YYYYMMDD)"
+     }
+    }
+   },
+   "annotations": {
+    "title": "List Option Markets",
+    "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": true
+   }
+  },
+  {
+   "name": "fere_options_chain",
+   "description": "Option chain for one expiry: mark price, best bid/ask, implied volatility and greeks (delta, gamma, vega, theta) per strike.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "currency": {
+      "type": "string",
+      "description": "Underlying, e.g. 'ETH'"
+     },
+     "expiry": {
+      "type": "string",
+      "description": "Expiry date (YYYYMMDD)"
+     },
+     "strike_min": {
+      "type": "string",
+      "description": "Lowest strike to include"
+     },
+     "strike_max": {
+      "type": "string",
+      "description": "Highest strike to include"
+     },
+     "type": {
+      "type": "string",
+      "enum": [
+       "C",
+       "P",
+       "call",
+       "put"
+      ],
+      "description": "Calls or puts only"
+     }
+    },
+    "required": [
+     "currency",
+     "expiry"
+    ]
+   },
+   "annotations": {
+    "title": "Get Option Chain",
+    "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": true
+   }
+  },
+  {
+   "name": "fere_options_setup_status",
+   "description": "Whether options trading is set up for the account, with the margin account and USDC balance per risk universe and any setup error. A universe still 'creating' after its money was sent is finishing on its own (Derive usually credits a deposit in about 2 minutes): follow next_step, and use live=true to see the money Derive already holds for it (on_derive). Do not fund that universe again until it is active.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "live": {
+      "type": "boolean",
+      "description": "Read balances live from the venue",
+      "default": false
+     }
+    }
+   },
+   "annotations": {
+    "title": "Get Options Setup Status",
+    "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": true
+   }
+  },
+  {
+   "name": "fere_options_setup",
+   "description": "Repair options setup: finish an unfinished margin account and refresh the trading key. Funding a universe sets it up, so call this only when fere_options_setup_status shows an error or next_step asks for it. It sends no new money; at most it moves a deposit that landed in the fallback into its universe. Blocks up to 90 seconds for the on-chain result. Do not pass a timeout \u2014 the server uses the API max.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {}
+   },
+   "annotations": {
+    "title": "Repair Options Setup",
+    "readOnlyHint": false,
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": true
+   }
+  },
+  {
+   "name": "fere_options_fund",
+   "description": "Fund an options risk universe with USDC from the account's Base wallet (cash). The first deposit into a universe opens its margin account and must be at least the universe's minimum (about $15). amount is in smallest units (USDC has 6 decimals: 20000000 = $20). Blocks up to 90 seconds for the on-chain result. Do not pass a timeout \u2014 the server uses the API max.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "universe": {
+      "type": "string",
+      "description": "Risk universe, e.g. 'PRIME'; omit for the default"
+     },
+     "amount": {
+      "type": "string",
+      "description": "USDC amount in smallest units"
+     },
+     "display_amount_usd": {
+      "type": "number",
+      "description": "USD amount the user entered"
+     },
+     "idempotency_key": {
+      "type": "string",
+      "description": "Optional key to prevent duplicate execution on retry (UUID recommended)"
+     }
+    },
+    "required": [
+     "amount"
+    ]
+   },
+   "annotations": {
+    "title": "Fund Options Account",
+    "readOnlyHint": false,
+    "destructiveHint": true,
+    "idempotentHint": false,
+    "openWorldHint": true
+   }
+  },
+  {
+   "name": "fere_options_transfer",
+   "description": "Move USDC collateral from one risk universe to another, e.g. when an order fails because its universe has no collateral. Funds never leave the account. Blocks up to 90 seconds for the on-chain result. Do not pass a timeout \u2014 the server uses the API max.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "from_universe": {
+      "type": "string",
+      "description": "Universe to take collateral from"
+     },
+     "to_universe": {
+      "type": "string",
+      "description": "Universe to move collateral to"
+     },
+     "amount_usdc": {
+      "type": "string",
+      "description": "USDC amount (e.g. '10'), or 'all'"
+     },
+     "idempotency_key": {
+      "type": "string",
+      "description": "Optional key to prevent duplicate execution on retry (UUID recommended)"
+     }
+    },
+    "required": [
+     "from_universe",
+     "to_universe",
+     "amount_usdc"
+    ]
+   },
+   "annotations": {
+    "title": "Move Options Collateral",
+    "readOnlyHint": false,
+    "destructiveHint": true,
+    "idempotentHint": false,
+    "openWorldHint": true
+   }
+  },
+  {
+   "name": "fere_options_withdraw",
+   "description": "Withdraw USDC collateral from options back to the account's Base wallet (cash). Omit universe to withdraw from every universe. Collateral that open positions or orders use cannot be withdrawn. Blocks up to 90 seconds for the on-chain result. Do not pass a timeout \u2014 the server uses the API max.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "universe": {
+      "type": "string",
+      "description": "One universe; omit for all"
+     },
+     "amount_usdc": {
+      "type": "string",
+      "description": "USDC amount (e.g. '10'), or 'all'"
+     },
+     "idempotency_key": {
+      "type": "string",
+      "description": "Optional key to prevent duplicate execution on retry (UUID recommended)"
+     }
+    },
+    "required": [
+     "amount_usdc"
+    ]
+   },
+   "annotations": {
+    "title": "Withdraw Options Collateral",
+    "readOnlyHint": false,
+    "destructiveHint": true,
+    "idempotentHint": false,
+    "openWorldHint": true
+   }
+  },
+  {
+   "name": "fere_options_quote",
+   "description": "Preview an option order without placing it: the fee and the margin before and after. Always quote a sell first and show the user the margin it uses: selling options can lose more than the premium received.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "instrument_name": {
+      "type": "string",
+      "description": "e.g. 'ETH-20261225-4000-C'"
+     },
+     "direction": {
+      "type": "string",
+      "enum": [
+       "buy",
+       "sell"
+      ],
+      "description": "'buy' or 'sell'"
+     },
+     "amount": {
+      "type": "string",
+      "description": "Contracts, e.g. '0.1'"
+     },
+     "order_type": {
+      "type": "string",
+      "enum": [
+       "limit",
+       "market"
+      ],
+      "default": "limit",
+      "description": "'limit' (needs limit_price) or 'market'"
+     },
+     "limit_price": {
+      "type": "string",
+      "description": "USDC per contract"
+     },
+     "reduce_only": {
+      "type": "boolean",
+      "default": false,
+      "description": "Only reduce an existing position"
+     }
+    },
+    "required": [
+     "instrument_name",
+     "direction",
+     "amount"
+    ]
+   },
+   "annotations": {
+    "title": "Quote Option Order",
+    "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": true
+   }
+  },
+  {
+   "name": "fere_options_order",
+   "description": "Place an option order (buy or sell). amount is in contracts; limit_price is USDC per contract. The order uses the collateral of its instrument's risk universe; if that universe is not funded the error says so (code universe_unfunded): fund it with fere_options_fund or move collateral with fere_options_transfer. Blocks up to 90 seconds for the on-chain result. Do not pass a timeout \u2014 the server uses the API max.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "instrument_name": {
+      "type": "string",
+      "description": "e.g. 'ETH-20261225-4000-C'"
+     },
+     "direction": {
+      "type": "string",
+      "enum": [
+       "buy",
+       "sell"
+      ],
+      "description": "'buy' or 'sell'"
+     },
+     "amount": {
+      "type": "string",
+      "description": "Contracts, e.g. '0.1'"
+     },
+     "order_type": {
+      "type": "string",
+      "enum": [
+       "limit",
+       "market"
+      ],
+      "default": "limit",
+      "description": "'limit' (needs limit_price) or 'market'"
+     },
+     "limit_price": {
+      "type": "string",
+      "description": "USDC per contract"
+     },
+     "time_in_force": {
+      "type": "string",
+      "enum": [
+       "gtc",
+       "post_only",
+       "fok",
+       "ioc"
+      ],
+      "default": "gtc",
+      "description": "Limit orders only"
+     },
+     "reduce_only": {
+      "type": "boolean",
+      "default": false,
+      "description": "Only reduce an existing position"
+     },
+     "client_order_id": {
+      "type": "string",
+      "description": "Optional idempotency key (1-64 chars); retrying with the same id never places a second order"
+     }
+    },
+    "required": [
+     "instrument_name",
+     "direction",
+     "amount"
+    ]
+   },
+   "annotations": {
+    "title": "Place Option Order",
+    "readOnlyHint": false,
+    "destructiveHint": true,
+    "idempotentHint": false,
+    "openWorldHint": true
+   }
+  },
+  {
+   "name": "fere_options_close",
+   "description": "Close an open option position, fully or partly (omit amount to close all of it), with a reduce-only order in the opposite direction: a long is sold, a short is bought back. Market by default. Blocks up to 90 seconds for the on-chain result. Do not pass a timeout \u2014 the server uses the API max.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "instrument_name": {
+      "type": "string",
+      "description": "Instrument of the position"
+     },
+     "amount": {
+      "type": "string",
+      "description": "Contracts to close; omit for all"
+     },
+     "order_type": {
+      "type": "string",
+      "enum": [
+       "limit",
+       "market"
+      ],
+      "default": "market",
+      "description": "'market' or 'limit' (needs limit_price)"
+     },
+     "limit_price": {
+      "type": "string",
+      "description": "USDC per contract, for a limit close"
+     },
+     "client_order_id": {
+      "type": "string",
+      "description": "Optional idempotency key (1-64 chars)"
+     }
+    },
+    "required": [
+     "instrument_name"
+    ]
+   },
+   "annotations": {
+    "title": "Close Option Position",
+    "readOnlyHint": false,
+    "destructiveHint": true,
+    "idempotentHint": false,
+    "openWorldHint": true
+   }
+  },
+  {
+   "name": "fere_options_orders_cancel",
+   "description": "Cancel an open option order by order_id or client_order_id from fere_options_orders. With no id, cancels every open order (in one universe if given, else everywhere). Blocks up to 90 seconds for the on-chain result. Do not pass a timeout \u2014 the server uses the API max.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "order_id": {
+      "type": "string",
+      "description": "Venue order id"
+     },
+     "client_order_id": {
+      "type": "string",
+      "description": "Your client_order_id of the order"
+     },
+     "universe": {
+      "type": "string",
+      "description": "With no id: only this universe"
+     }
+    }
+   },
+   "annotations": {
+    "title": "Cancel Option Orders",
+    "readOnlyHint": false,
+    "destructiveHint": true,
+    "idempotentHint": false,
+    "openWorldHint": true
+   }
+  },
+  {
+   "name": "fere_options_orders",
+   "description": "List open option orders across risk universes.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "universe": {
+      "type": "string",
+      "description": "Only this risk universe"
+     }
+    }
+   },
+   "annotations": {
+    "title": "List Open Option Orders",
+    "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": true
+   }
+  },
+  {
+   "name": "fere_options_positions",
+   "description": "List open option positions with side, amount, average and mark price, unrealized PnL, greeks and liquidation price.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "universe": {
+      "type": "string",
+      "description": "Only this risk universe"
+     }
+    }
+   },
+   "annotations": {
+    "title": "List Option Positions",
+    "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": true
+   }
+  },
+  {
+   "name": "fere_options_account",
+   "description": "Options account summary: USDC collateral, free collateral, initial and maintenance margin per risk universe, total value, and universes close to liquidation (margin_warning). unfinished_setup lists universes whose money was sent but whose margin account is not active yet, with the USDC Derive already holds for them; that money is safe, not lost.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {}
+   },
+   "annotations": {
+    "title": "Get Options Account",
+    "readOnlyHint": true,
+    "destructiveHint": false,
     "idempotentHint": true,
     "openWorldHint": true
    }

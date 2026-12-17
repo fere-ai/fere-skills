@@ -10,7 +10,7 @@
     {
       "name": "fere-ai",
       "source": "./",
-      "description": "Trade crypto from Claude and Cursor with your Fere AI account: gasless swaps and bridges on 7 chains, trending tokens and technical signals, Hyperliquid perps, Polymarket and USDC yield."
+      "description": "Trade crypto from Claude and Cursor with your Fere AI account: gasless swaps and bridges on 7 chains, trending tokens and technical signals, Hyperliquid perps, options on Derive, Polymarket and USDC yield."
     }
   ]
 }

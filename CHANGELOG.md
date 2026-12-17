@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.1.0 (2026-12-17)
+
+- New `fere-options` skill for options on Derive: risk universes, expiries and option chains, quotes with fee and margin, buying and selling calls and puts, closing, cancelling, and funding, moving or withdrawing collateral.
+- `fere-perps`: Hyperliquid spot has no take-profit or stop-loss. Removed `fere_spot_hl_tpsl` and the spot buy's `tp_price` and `sl_price`, and the agent now says so when asked for one on spot.
+- `fere-perps`: covers `fere_perp_tpsl`. Each new take-profit or stop-loss stacks next to the ones already live. To move one, the agent cancels the old order with `fere_perp_orders_cancel` first, then sets the new price. A take-profit or stop-loss without a size covers the whole position, including later adds.
+- `fere-trade-safely`, `fere-getting-started` and `/fere-ai:portfolio` cover options.
+- Evals: `options-eth-call`, `perp-move-stop` and `spot-no-tpsl`, with mocks. The tool list mock matches the current MCP server.
+
 ## 1.0.0 (2026-12-14)
 
 The plugin is now `fere-ai`, an MCP-only plugin for Claude Code, Claude, Cursor and Codex.
