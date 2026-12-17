@@ -1,7 +1,7 @@
 {
   "name": "fere-ai",
-  "version": "1.0.0",
-  "description": "Trade crypto from Claude and Cursor with your Fere AI account: gasless swaps and bridges on 7 chains, trending tokens and technical signals, Hyperliquid perps, Polymarket and USDC yield.",
+  "version": "1.1.0",
+  "description": "Trade crypto from Claude and Cursor with your Fere AI account: gasless swaps and bridges on 7 chains, trending tokens and technical signals, Hyperliquid perps, options on Derive, Polymarket and USDC yield.",
   "author": {
     "name": "FereAI",
     "url": "https://github.com/fere-ai"
@@ -11,7 +11,7 @@
   "skills": "./skills/",
   "interface": {
     "displayName": "Fere AI",
-    "shortDescription": "Trade crypto with your Fere AI account: swaps, signals, perps, Polymarket and yield.",
+    "shortDescription": "Trade crypto with your Fere AI account: swaps, signals, perps, options, Polymarket and yield.",
     "developerName": "FereAI",
     "category": "Productivity",
     "capabilities": [

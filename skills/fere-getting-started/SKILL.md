@@ -23,7 +23,7 @@ Fere creates both on sign-up. A brand-new account can take 30 to 60 seconds to g
 - Send tokens to those addresses on any chain `fere_chains` lists. Any liquid token works.
 - No gas coin is needed: swaps are gasless.
 - After a deposit, `fere_holdings` can take a while to show it, because it can return a saved answer. Swaps check the chain itself, so they work before holdings catch up.
-- Hyperliquid perps, Polymarket and Earn have their own balances, funded from these wallets. See `fere-perps`, `fere-polymarket` and `fere-earn`.
+- Hyperliquid perps, options on Derive, Polymarket and Earn have their own balances, funded from these wallets. See `fere-perps`, `fere-options`, `fere-polymarket` and `fere-earn`.
 - Funds can't be sent to an outside address, except a perp withdrawal to an Arbitrum address (see `fere-perps`). Otherwise they move between the user's own Fere wallets and venues.
 
 ## What the user can do
@@ -34,6 +34,7 @@ Fere creates both on sign-up. A brand-new account can take 30 to 60 seconds to g
 | RSI, MACD and other indicators | `fere-signals` |
 | Trending tokens, and buying the top few | `fere-momentum-buys` |
 | Leveraged longs and shorts, Hyperliquid spot | `fere-perps` |
+| Calls and puts on Derive | `fere-options` |
 | Prediction markets | `fere-polymarket` |
 | Yield on USDC | `fere-earn` |
 

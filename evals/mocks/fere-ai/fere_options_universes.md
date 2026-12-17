@@ -1,0 +1,1 @@
+{"universes": [{"universe": "PRIME", "currencies": ["BTC", "ETH"], "min_first_deposit_usd": 15, "funded": true}, {"universe": "ALT", "currencies": ["SOL", "DOGE"], "min_first_deposit_usd": 15, "funded": false}]}

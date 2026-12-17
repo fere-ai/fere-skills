@@ -1,6 +1,6 @@
 ---
 name: fere-trade-safely
-description: Use before any Fere action that moves money, such as a swap, bridge, limit order, stop-loss or take-profit, perp, Hyperliquid spot trade, Polymarket order or Earn deposit, and whenever a Fere trade timed out, came back pending, or the user asks whether it went through.
+description: Use before any Fere action that moves money, such as a swap, bridge, limit order, stop-loss or take-profit, perp, Hyperliquid spot trade, option on Derive, Polymarket order or Earn deposit, and whenever a Fere trade timed out, came back pending, or the user asks whether it went through.
 ---
 
 # Trading safely with Fere
@@ -14,12 +14,13 @@ Fere tools move real money from the user's own Fere wallets. A fill can't be und
    - how much, in USD and in token units
    - which chain or venue
    - leverage, take-profit and stop-loss, if any
+   - for an option: the instrument, premium, fee and, for a sell, the margin it uses
 
    Wait for a clear yes. A yes covers that one action. A new action, or a changed amount, needs a new yes. Read-only tools need no confirmation.
-2. **Check the money is there.** Read `fere_holdings` (or `fere_perp_orders`, `fere_polymarket_account`, `fere_earn_positions` for those venues) and compare it with the amount.
-3. **Make a new `idempotency_key`** (a new UUID) for this one action, and keep it until the action is settled.
+2. **Check the money is there.** Read `fere_holdings` (or `fere_perp_orders`, `fere_options_account`, `fere_polymarket_account`, `fere_earn_positions` for those venues) and compare it with the amount.
+3. **Make a new `idempotency_key`** (a new UUID) for this one action, and keep it until the action is settled. Option orders and closes take a `client_order_id` instead.
 
-Writes are `fere_swap`, `fere_limit_order`, `fere_earn_enable`, `fere_earn_deposit`, `fere_earn_withdraw`, every `fere_perp_*` and `fere_spot_hl_*` tool except the `markets` and `orders` reads, and the Polymarket `setup`, `fund`, `withdraw`, `order`, `order_cancel` and `redeem` tools.
+Writes are `fere_swap`, `fere_limit_order`, `fere_earn_enable`, `fere_earn_deposit`, `fere_earn_withdraw`, every `fere_perp_*` and `fere_spot_hl_*` tool except the `markets` and `orders` reads, the options `setup`, `fund`, `transfer`, `withdraw`, `order`, `close` and `orders_cancel` tools, and the Polymarket `setup`, `fund`, `withdraw`, `order`, `order_cancel` and `redeem` tools.
 
 ## Amounts, chains and addresses
 
@@ -33,7 +34,7 @@ Writes are `fere_swap`, `fere_limit_order`, `fere_earn_enable`, `fere_earn_depos
 
 ## Retrying without a second order
 
-Every money tool except the Polymarket ones takes `idempotency_key`. Fere remembers each key for 2 hours.
+Every money tool except the Polymarket ones takes `idempotency_key`. Fere remembers each key for 2 hours. `fere_options_order` and `fere_options_close` take `client_order_id` instead, and work the same way, except that after a failed order a real second try needs a new id (see `fere-options`).
 
 - **The call timed out, errored without a clear answer, or came back still pending:** call it again with the **same key and the same arguments**. Fere returns the first result instead of placing a second order. If the first order is still running, the retry waits on it.
 - **409 with `in_progress`:** the first call is still running. Wait a few seconds and retry with the same key.
@@ -48,7 +49,7 @@ The Polymarket tools take no key. After a Polymarket timeout, read `fere_polymar
 - Writes wait up to 90 seconds for the result. A success with a transaction hash or explorer link is done. Report it with the link.
 - `"Balance validation failed"`, or another 4xx error, means nothing ran.
 - A result still `pending` or `queued` after the wait is not a failure. Retry with the same key to wait on it.
-- Every perp, Hyperliquid spot and Polymarket write can come back as a task error that names a missing step, such as setup not done, not enough balance, or under the minimum. That is a definite failure, and nothing moved.
+- Every perp, Hyperliquid spot, options and Polymarket write can come back as a task error that names a missing step, such as setup not done, not enough balance, or under the minimum. That is a definite failure, and nothing moved. The one exception is an options fund that fails with `money_sent: true`: that money is in flight (see `fere-options`).
 - `fere_holdings` can show a saved answer for a while. An empty wallet's answer can be kept for up to 45 minutes. A balance that hasn't changed yet doesn't mean the trade failed. Call it pending, and never place it again under a new key.
 
 ## One write at a time

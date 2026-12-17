@@ -1,0 +1,1 @@
+{"universes": [{"universe": "PRIME", "status": "active", "collateral_usdc": "40.00", "free_collateral_usdc": "40.00", "initial_margin": "0", "maintenance_margin": "0", "positions_value": "0"}], "total_value_usdc": "40.00", "margin_warning": [], "unfinished_setup": []}
