@@ -1,6 +1,6 @@
 ---
 name: fere-getting-started
-description: Use when the user is new to Fere, asks what Fere can do, wants their wallet addresses or to fund them, asks about credits, or a Fere tool answered with "research_access_required", "Agent Builder access required", a sign-in error or no tools at all.
+description: Use when the user is new to Fere, asks what Fere can do, wants their wallet addresses or to fund them, or a Fere tool answered with "research_access_required", "Agent Builder access required", a sign-in error or no tools at all.
 ---
 
 # Getting started with Fere
@@ -39,10 +39,6 @@ Fere creates both on sign-up. A brand-new account can take 30 to 60 seconds to g
 | Yield on USDC | `fere-earn` |
 
 Swaps and bridges cover Ethereum, Base, Arbitrum, BNB, Polygon, Robinhood Chain and Solana. Limit orders, stop-losses and take-profits work on those chains too.
-
-## Credits
-
-`fere_credits` shows the account's credit balance. Tell the user the number if a tool says credits are too low.
 
 ## Access errors
 
