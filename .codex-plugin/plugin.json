@@ -1,6 +1,6 @@
 {
   "name": "fere-ai",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "Trade crypto from Claude and Cursor with your Fere AI account: gasless swaps and bridges on 7 chains, trending tokens and technical signals, Hyperliquid perps, options on Derive, Polymarket and USDC yield.",
   "author": {
     "name": "FereAI",

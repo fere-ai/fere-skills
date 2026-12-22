@@ -69,7 +69,7 @@ The plugin was called `fere-skills`. It's now `fere-ai`, an MCP-only plugin with
 
 | Skill | Use |
 |---|---|
-| `fere-getting-started` | Wallets, funding, credits, access errors |
+| `fere-getting-started` | Wallets, funding, access errors |
 | `fere-trade-safely` | Confirming, retrying and checking every trade |
 | `fere-signals` | RSI, MACD, EMAs, Bollinger Bands, ATR, ADX, support and resistance |
 | `fere-momentum-buys` | Trending tokens, and buying the top few |
@@ -94,7 +94,7 @@ The Fere MCP server exposes these tools. The skills above tell the agent when to
 
 | Area | Tools |
 |---|---|
-| Wallets and swaps | `fere_wallets`, `fere_holdings`, `fere_chains`, `fere_credits`, `fere_swap`, `fere_limit_order` |
+| Wallets and swaps | `fere_wallets`, `fere_holdings`, `fere_chains`, `fere_swap`, `fere_limit_order` |
 | Signals and discovery | `fere_trending_tokens`, `fere_technical_analysis` |
 | Hyperliquid perps | `fere_perp_markets`, `fere_perp_setup`, `fere_perp_open`, `fere_perp_close`, `fere_perp_tpsl`, `fere_perp_orders`, `fere_perp_orders_cancel`, `fere_perp_fund`, `fere_perp_withdraw`, `fere_perp_sweep` |
 | Hyperliquid spot | `fere_spot_hl_markets`, `fere_spot_hl_buy`, `fere_spot_hl_sell`, `fere_spot_hl_orders`, `fere_spot_hl_orders_cancel` |

@@ -11,7 +11,7 @@ Fere trades crypto options on [Derive](https://www.derive.xyz): calls and puts o
 
 - **Risk universes.** Collateral is USDC, held per universe. PRIME trades ETH and BTC options. Other underlyings sit in other universes (such as MIDCAP, ALT and RWA). `fere_options_universes` lists them, which underlyings each trades, the minimum first deposit, and whether the user has a funded account in each.
 - **Collateral in one universe backs only that universe.** USDC in PRIME doesn't back a position elsewhere. Margin and liquidation are checked per universe.
-- **Instruments** are named `CUR-YYYYMMDD-STRIKE-C|P`, for example `ETH-20261225-4000-C` (C = call, P = put). Options expire at **08:00 UTC** on that date and settle in cash.
+- **Instruments** are named `CUR-YYYYMMDD-STRIKE-C|P`, for example `ETH-20270625-4000-C` (C = call, P = put). Options expire at **08:00 UTC** on that date and settle in cash.
 - **`amount` is in contracts.** One contract is one unit of the underlying. Prices are the premium in USDC per contract. Both are strings, such as `"0.1"` and `"85.5"`.
 
 ## Fund first

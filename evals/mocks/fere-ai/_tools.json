@@ -316,21 +316,6 @@
    }
   },
   {
-   "name": "fere_credits",
-   "description": "Check available credit balance.",
-   "inputSchema": {
-    "type": "object",
-    "properties": {}
-   },
-   "annotations": {
-    "title": "Check Credit Balance",
-    "readOnlyHint": true,
-    "destructiveHint": false,
-    "idempotentHint": true,
-    "openWorldHint": false
-   }
-  },
-  {
    "name": "fere_chains",
    "description": "List all supported blockchains with chain IDs.",
    "inputSchema": {
