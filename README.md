@@ -46,7 +46,13 @@ Install **Fere AI** from the Cursor Marketplace once it's listed. `mcp.json` reg
 
 ### Codex
 
-Codex reads `.codex-plugin/plugin.json`, which points at `./skills/`. Add the MCP server `https://api.fereai.xyz/mcp` in Codex's MCP settings.
+```
+codex plugin marketplace add fere-ai/fere-skills
+codex plugin add fere-ai@fere-skills
+codex mcp login fere-ai
+```
+
+The plugin adds the skills and the Fere MCP server. The last command signs you in to Fere in your browser.
 
 ### Any other agent or MCP client
 

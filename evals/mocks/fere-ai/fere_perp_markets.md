@@ -1,1 +1,1 @@
-{"markets": [{"symbol": "ETH", "address": "hl:perp:ETH", "chainId": 999, "decimals": 4, "priceUSD": 3000.0, "liquidity": 1450000000.0, "name": "Ethereum · 25x max"}]}
+{"markets": [{"symbol": "ETH", "address": "hl:perp:ETH", "chainId": 999, "decimals": 4, "priceUSD": 3000.0, "liquidity": 1450000000.0, "name": "Ethereum · 25x max"}, {"symbol": "HYPE", "address": "hl:perp:HYPE", "chainId": 999, "decimals": 2, "priceUSD": 25.0, "liquidity": 310000000.0, "name": "Hyperliquid · 10x max"}]}

@@ -3,7 +3,8 @@
 ## 1.1.1 (2026-12-22)
 
 - Removed `fere_credits` from the README, `fere-getting-started` and the mock tool list. The Fere MCP server no longer offers it, because nothing on it spends credits.
-- Evals: `options-eth-call` now asks for the 25 June 2027 expiry instead of 25 December 2026, with matching prices and collateral. The `polymarket-closing-winners` markets say how many hours are left instead of a fixed date that had passed.
+- Evals: `options-eth-call` now asks for the 25 June 2027 expiry instead of 25 December 2026, with matching prices and collateral. The `polymarket-closing-winners` markets say how many hours are left instead of a fixed date that had passed. The perp markets mock lists HYPE, so `spot-no-tpsl` can offer a perp instead.
+- README: Codex installs the plugin with `codex plugin add` and gets the MCP server from it, so there's no server to add by hand.
 
 ## 1.1.0 (2026-12-17)
 
